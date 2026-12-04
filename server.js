@@ -1,11 +1,11 @@
-const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws'),G=require('./public/game.js');
-const PUB=path.join(__dirname,'public'),MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.ico':'image/x-icon','.json':'application/json'};
+const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws'),G=require(require('fs').existsSync(require('path').join(__dirname,'public','game.js'))?'./public/game.js':'./game.js');
+const PUB=fs.existsSync(path.join(__dirname,'public'))?path.join(__dirname,'public'):__dirname,MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.ico':'image/x-icon','.json':'application/json'};
 const srv=http.createServer((q,r)=>{
  if(q.url=='/health'){r.end('ok');return}
  let p;try{p=path.normalize(decodeURIComponent(q.url.split('?')[0]))}catch{r.writeHead(400);return r.end()}
  if(p=='/'||p=='\\')p='/index.html';
  const f=path.join(PUB,p);
- if(!f.startsWith(PUB)){r.writeHead(403);return r.end()}
+ if(!f.startsWith(PUB)||/server\.js$|package|Dockerfile/.test(p)){r.writeHead(403);return r.end()}
  fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end('404')}
   r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache'});r.end(d)})});
 const wss=new WebSocketServer({server:srv,maxPayload:1024});
